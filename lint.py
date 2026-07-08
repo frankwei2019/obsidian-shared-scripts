@@ -70,6 +70,33 @@ def check_video_frontmatter(fm: dict) -> list:
     return issues
 
 
+# 跨 vault 路径约定（code vault 引用 idiom vault 内容时需加前缀）
+IDIOM_VAULT_PATHS = (
+    '02-Areas/成语故事',
+    '02-Areas/AI应用/idiom-story-workshop',
+    '02-Areas/AI应用/叙事调性',
+)
+
+
+def check_cross_vault_wikilink(body: str, vault: str = 'code') -> list:
+    """检查 wikilinks 中是否漏加跨 vault 前缀。
+
+    rule: code vault 引用 idiom vault 路径时必须加 [[idiom:...]] 前缀。
+    """
+    issues = []
+    if vault != 'code':
+        return issues  # 当前只检查 code vault
+    for m in re.finditer(r'\[\[([^\]]+)\]\]', body):
+        target = m.group(1)
+        if target.startswith('idiom:') or target.startswith('code:'):
+            continue
+        for idiom_path in IDIOM_VAULT_PATHS:
+            if target.startswith(idiom_path):
+                issues.append(f'跨 vault 引用缺前缀：[[{target}]] 应改为 [[idiom:{target}]]')
+                break
+    return issues
+
+
 def is_skipped_dir(parts):
     if not parts:
         return False
