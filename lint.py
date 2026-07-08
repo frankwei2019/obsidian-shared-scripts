@@ -16,6 +16,59 @@ SKIP_DIR_NAMES = {'00-Inbox', '04-Archive', 'Templates', '99-System'}
 SKIP_FILE_NAMES = {'index.md', 'log.md', 'README.md', 'CLAUDE.md'}
 SKIP_DIR_PARTS = {'.git', '.obsidian', 'node_modules', '__pycache__'}
 
+# 合法枚举值（code vault AI应用区，中文）
+LEGAL_TYPES = {'卡片', '主题', '视频'}
+LEGAL_TOPIC_STATUS = {'草稿', '已沉淀'}
+LEGAL_VIDEO_STATUS = {'候选', '口播', '录制', '发布', '复盘'}
+
+
+def check_card_frontmatter(fm: dict) -> list:
+    """Return list of issues for 卡片 frontmatter. type 必须是 '卡片'。"""
+    issues = []
+    if fm.get('type') != '卡片':
+        return issues  # 不是卡片不检查
+    if 'id' not in fm:
+        issues.append('卡片缺 id')
+    if 'claim' not in fm:
+        issues.append('卡片缺 claim')
+    if 'sources' not in fm:
+        issues.append('卡片缺 sources')
+    if 'confidence' not in fm:
+        issues.append('卡片缺 confidence')
+    elif fm['confidence'] not in {'低', '中', '高'}:
+        issues.append(f"卡片 confidence 非法：{fm['confidence']}")
+    return issues
+
+
+def check_topic_frontmatter(fm: dict) -> list:
+    """Return list of issues for 主题 frontmatter."""
+    issues = []
+    if fm.get('type') != '主题':
+        return issues
+    if 'card_ids' not in fm:
+        issues.append('主题缺 card_ids')
+    if 'status' not in fm:
+        issues.append('主题缺 status')
+    elif fm['status'] not in LEGAL_TOPIC_STATUS:
+        issues.append(f"主题 status 非法：{fm['status']} (合法：{LEGAL_TOPIC_STATUS})")
+    return issues
+
+
+def check_video_frontmatter(fm: dict) -> list:
+    """Return list of issues for 视频 frontmatter."""
+    issues = []
+    if fm.get('type') != '视频':
+        return issues
+    if 'nn' not in fm:
+        issues.append('视频缺 nn 编号')
+    if 'cards' not in fm:
+        issues.append('视频缺 cards 引用列表')
+    if 'status' not in fm:
+        issues.append('视频缺 status')
+    elif fm['status'] not in LEGAL_VIDEO_STATUS:
+        issues.append(f"视频 status 非法：{fm['status']} (合法：{LEGAL_VIDEO_STATUS})")
+    return issues
+
 
 def is_skipped_dir(parts):
     if not parts:
