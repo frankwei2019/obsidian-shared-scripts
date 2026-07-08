@@ -21,7 +21,7 @@
 """
 import os, sys, shutil, argparse, datetime, re, time
 
-ROOT = r'D:\Obsidian-PARA'
+ROOT = os.environ.get('OBSIDIAN_ROOT') or os.getcwd()
 INBOX = os.path.join(ROOT, '00-Inbox')
 RAW = os.path.join(ROOT, 'raw')
 SUPPORTED_EXTS = {'.mp4', '.txt', '.md', '.pdf', '.png', '.jpg', '.jpeg', '.docx'}
