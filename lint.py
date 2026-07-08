@@ -10,7 +10,7 @@
 import os, re, time, argparse, sys
 from collections import Counter
 
-ROOT = r'D:\Obsidian-PARA'
+ROOT = os.environ.get('OBSIDIAN_ROOT') or os.getcwd()
 GITIGNORE_DIR_PATTERNS = {'03-Resources/Astock/astock'}
 SKIP_DIR_NAMES = {'00-Inbox', '04-Archive', 'Templates', '99-System'}
 SKIP_FILE_NAMES = {'index.md', 'log.md', 'README.md', 'CLAUDE.md'}
